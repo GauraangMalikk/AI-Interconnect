@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coding Model Library · AI Interconnect</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-soft: #121722;
+    --panel: #161c28;
+    --panel-2: #1c2435;
+    --border: #283143;
+    --border-soft: #1f2735;
+    --text: #e6ebf2;
+    --muted: #8a97ad;
+    --muted-2: #5f6b80;
+    --accent: #6ea8fe;
+    --accent-2: #b794f6;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --amber: #fbbf24;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(110,168,254,0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(183,148,246,0.08), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  header.hero { margin-bottom: 26px; }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: 0.16em; font-size: 11px;
+    color: var(--accent); font-weight: 700; margin-bottom: 8px;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 42px); margin: 0 0 8px; font-weight: 800;
+    background: linear-gradient(100deg, #fff 10%, var(--accent) 55%, var(--accent-2) 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+  .sub { color: var(--muted); font-size: 15px; max-width: 720px; }
+  .sub code { background: var(--panel-2); padding: 1px 6px; border-radius: 5px; font-size: 13px; color: var(--text); }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 6px; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; min-width: 110px;
+  }
+  .stat .n { font-size: 22px; font-weight: 800; }
+  .stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 20; padding: 16px 0 14px;
+    background: linear-gradient(var(--bg) 70%, rgba(11,14,20,0));
+    margin-top: 18px;
+  }
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search {
+    flex: 1 1 320px; display: flex; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,168,254,0.15); }
+  .search input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 15px;
+  }
+  .search svg { flex: none; opacity: 0.6; }
+  select.sort {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; cursor: pointer;
+  }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .flabel { font-size: 11px; color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.1em; margin-right: 2px; }
+  .chip {
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    user-select: none; transition: all .12s ease; white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.active { background: rgba(110,168,254,0.16); border-color: var(--accent); color: #cfe0ff; font-weight: 600; }
+  .chip.tier-laptop.active { background: rgba(74,222,128,0.16); border-color: var(--green); color: #c6f6d5; }
+  .chip.tier-workstation.active { background: rgba(96,165,250,0.16); border-color: var(--blue); color: #cfe0ff; }
+  .chip.tier-server.active { background: rgba(192,132,252,0.18); border-color: var(--purple); color: #ecd9ff; }
+  .chip.pick.active { background: rgba(251,191,36,0.16); border-color: var(--amber); color: #ffe9b0; }
+
+  .table-wrap {
+    margin-top: 16px; border: 1px solid var(--border); border-radius: 16px;
+    overflow: auto; background: var(--bg-soft); box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 1040px; }
+  thead th {
+    position: sticky; top: 0; background: var(--panel-2); z-index: 5;
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); font-weight: 700; padding: 13px 14px; white-space: nowrap;
+    border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+  }
+  thead th.no-sort { cursor: default; }
+  thead th:hover:not(.no-sort) { color: var(--text); }
+  thead th .arrow { opacity: 0; font-size: 10px; margin-left: 4px; }
+  thead th.sorted .arrow { opacity: 1; color: var(--accent); }
+  tbody td { padding: 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; font-size: 14px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+  .mname { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .mname .star { color: var(--amber); font-size: 13px; }
+  .bestfor { color: var(--muted); font-size: 12.5px; margin-top: 3px; max-width: 320px; }
+  .fam {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; background: var(--panel-2); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .params .big { font-weight: 700; }
+  .params .small { color: var(--muted); font-size: 12px; }
+  .moe { color: var(--accent-2); font-size: 11px; font-weight: 700; }
+
+  .ctx { font-weight: 600; }
+  .ctx .ext { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+  .quant { font-size: 12.5px; }
+  .quant .fmt { color: var(--muted); font-size: 11px; }
+
+  .ram { font-weight: 800; font-size: 15px; }
+  .tier-tag {
+    display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 2px 7px; border-radius: 6px; margin-top: 4px; font-weight: 700;
+  }
+  .tier-tag.laptop { background: rgba(74,222,128,0.14); color: var(--green); }
+  .tier-tag.workstation { background: rgba(96,165,250,0.14); color: var(--blue); }
+  .tier-tag.server { background: rgba(192,132,252,0.16); color: var(--purple); }
+
+  .date { white-space: nowrap; }
+  .lic { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .lic.open { color: var(--green); }
+
+  .links a {
+    display: inline-block; font-size: 11px; color: var(--accent); text-decoration: none;
+    border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; margin: 0 4px 4px 0;
+    white-space: nowrap;
+  }
+  .links a:hover { background: rgba(110,168,254,0.12); border-color: var(--accent); }
+
+  .empty { padding: 50px; text-align: center; color: var(--muted); }
+
+  footer.legend {
+    margin-top: 26px; color: var(--muted); font-size: 12.5px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+  }
+  .legend .box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .legend b { color: var(--text); }
+  .note { margin-top: 18px; font-size: 12px; color: var(--muted-2); }
+  .note a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">AI Interconnect · Reference Library</div>
+    <h1>Coding Model Library</h1>
+    <p class="sub">
+      A living catalog of the best open-weight models for a <b>coding harness</b> — sorted by what
+      actually matters when you self-host: parameter size, context window, recommended RAM, and what
+      each one is best at. Recommended RAM assumes a <code>4-bit (Q4_K_M)</code> quant with room for
+      context. Click a column to sort; use the chips to filter by what your machine can run.
+    </p>
+
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-row">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="q" type="search" placeholder="Search models, families, or 'best for'  (e.g. agentic, FIM, Qwen, 32B)…" />
+      </label>
+      <select class="sort" id="sortSel">
+        <option value="pick">Sort: Top picks first</option>
+        <option value="dateSort">Sort: Newest</option>
+        <option value="ramGB">Sort: Lowest RAM</option>
+        <option value="ramGBdesc">Sort: Highest RAM</option>
+        <option value="paramsB">Sort: Smallest params</option>
+        <option value="paramsBdesc">Sort: Largest params</option>
+        <option value="contextK">Sort: Largest context</option>
+        <option value="name">Sort: Name (A–Z)</option>
+      </select>
+    </div>
+
+    <div class="filters">
+      <span class="flabel">Runs on</span>
+      <span class="chip tier-laptop" data-tier="laptop">💻 Laptop (≤16 GB)</span>
+      <span class="chip tier-workstation" data-tier="workstation">🖥️ Workstation (24–64 GB)</span>
+      <span class="chip tier-server" data-tier="server">🗄️ Server (&gt;64 GB)</span>
+      <span class="chip pick" data-pick="1">⭐ Top picks</span>
+      <span class="chip" data-open="1">🔓 Truly open license</span>
+    </div>
+    <div class="filters" id="famFilters">
+      <span class="flabel">Family</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="no-sort">Model</th>
+          <th data-sort="paramsB">Params <span class="arrow">▼</span></th>
+          <th data-sort="contextK">Context <span class="arrow">▼</span></th>
+          <th class="no-sort">Quantised</th>
+          <th data-sort="ramGB">Rec. RAM <span class="arrow">▼</span></th>
+          <th data-sort="dateSort">Released <span class="arrow">▼</span></th>
+          <th class="no-sort">License</th>
+          <th class="no-sort">Links</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none">No models match your filters.</div>
+  </div>
+
+  <footer class="legend">
+    <div class="box">
+      <b>Recommended RAM</b> is for the recommended quant (~4-bit) plus headroom for context and the OS.
+      On Apple Silicon this is unified memory; on a discrete GPU read it as VRAM. Bigger context = more RAM.
+    </div>
+    <div class="box">
+      <b>MoE</b> models list <i>total · active</i> params. All weights must fit in memory (sized by total
+      params), but only the active params run per token — so they're fast for their footprint.
+    </div>
+    <div class="box">
+      <b>Context</b> shows native length, with the extended length (via YaRN/extrapolation) where supported.
+      Real harness throughput drops well before the max — long context costs RAM and latency.
+    </div>
+    <div class="box">
+      <b>Quant formats:</b> GGUF (llama.cpp / Ollama / LM Studio), MLX (Apple Silicon),
+      AWQ/GPTQ (GPU), MXFP4 (native 4-bit for gpt-oss). Q4_K_M is the usual quality/size sweet spot.
+    </div>
+  </footer>
+
+  <p class="note">
+    Specs gathered from model cards and provider docs (Hugging Face, Qwen, Mistral, DeepSeek, OpenAI, Z.ai, Moonshot).
+    RAM figures are practical estimates, not guarantees — verify against your runtime. To add a model, edit the
+    <code>MODELS</code> array at the top of this file's script.
+  </p>
+</div>
+
+<script>
+/* ──────────────────────────────────────────────────────────────────────────
+   ADD NEW MODELS HERE.  One object per model.
+   Fields:
+     name      : display name
+     family    : grouping for the family filter
+     paramsB   : TOTAL params in billions (used for sorting)
+     activeB   : active params in billions for MoE, else null
+     type      : "Dense" | "MoE"
+     contextK  : native context in K tokens (used for sorting)
+     contextLabel : "256K native · 1M (YaRN)" etc
+     quant     : recommended quant string
+     formats   : available quant formats
+     ramGB     : recommended RAM in GB at ~4-bit (used for sorting + tier)
+     ramLabel  : RAM display string
+     date      : "Jul 2025"
+     dateSort  : YYYYMM number
+     license   : license name
+     open      : true if a genuinely open/permissive license
+     bestFor   : one-line "best for"
+     pick      : true to flag a top pick (⭐)
+     links     : [ [label, url], ... ]
+   Tier is derived from ramGB: ≤16 laptop, ≤64 workstation, >64 server.
+─────────────────────────────────────────────────────────────────────────── */
+const MODELS = [
+  {
+    name: "Qwen2.5-Coder-32B-Instruct", family: "Qwen",
+    paramsB: 32, activeB: null, type: "Dense",
+    contextK: 32, contextLabel: "32K native · 128K (YaRN)",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ · GPTQ",
+    ramGB: 24, ramLabel: "24 GB", date: "Nov 2024", dateSort: 202411,
+    license: "Apache 2.0", open: true, pick: true,
+    bestFor: "Strongest all-round 32B local coder — generation, refactors, fill-in-the-middle.",
+    links: [["HF","https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct"],["Ollama","https://ollama.com/library/qwen2.5-coder"]]
+  },
+  {
+    name: "Qwen2.5-Coder-14B-Instruct", family: "Qwen",
+    paramsB: 14, activeB: null, type: "Dense",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 16, ramLabel: "16 GB", date: "Nov 2024", dateSort: 202411,
+    license: "Apache 2.0", open: true, pick: false,
+    bestFor: "Balanced laptop coder — most of 32B's quality at half the RAM.",
+    links: [["HF","https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct"],["Ollama","https://ollama.com/library/qwen2.5-coder"]]
+  },
+  {
+    name: "Qwen2.5-Coder-7B-Instruct", family: "Qwen",
+    paramsB: 7, activeB: null, type: "Dense",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 8, ramLabel: "8 GB", date: "Nov 2024", dateSort: 202411,
+    license: "Apache 2.0", open: true, pick: false,
+    bestFor: "Fast autocomplete / FIM on light hardware and editor inline use.",
+    links: [["HF","https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct"],["Ollama","https://ollama.com/library/qwen2.5-coder"]]
+  },
+  {
+    name: "Qwen3-Coder-30B-A3B-Instruct", family: "Qwen",
+    paramsB: 30.5, activeB: 3.3, type: "MoE",
+    contextK: 256, contextLabel: "256K native · 1M (YaRN)",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 24, ramLabel: "24 GB (32 GB comfy)", date: "Jul 2025", dateSort: 202507,
+    license: "Apache 2.0", open: true, pick: true,
+    bestFor: "Agentic coding + tool use with fast MoE speed — the local-harness sweet spot.",
+    links: [["HF","https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct"],["Ollama","https://ollama.com/library/qwen3-coder"]]
+  },
+  {
+    name: "Qwen3-Coder-480B-A35B-Instruct", family: "Qwen",
+    paramsB: 480, activeB: 35, type: "MoE",
+    contextK: 256, contextLabel: "256K native · 1M (YaRN)",
+    quant: "4-bit (dynamic ~150 GB)", formats: "GGUF · MLX · FP8",
+    ramGB: 512, ramLabel: "512 GB / multi-GPU", date: "Jul 2025", dateSort: 202507,
+    license: "Apache 2.0", open: true, pick: true,
+    bestFor: "Frontier open agentic coder — repo-scale understanding, top SWE-bench among open weights.",
+    links: [["HF","https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct"],["Ollama","https://ollama.com/library/qwen3-coder"]]
+  },
+  {
+    name: "DeepSeek-Coder-V2-Lite-Instruct", family: "DeepSeek",
+    paramsB: 16, activeB: 2.4, type: "MoE",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · AWQ",
+    ramGB: 16, ramLabel: "16 GB", date: "Jun 2024", dateSort: 202406,
+    license: "DeepSeek License", open: true, pick: false,
+    bestFor: "Fast MoE coding on modest hardware — strong for its footprint.",
+    links: [["HF","https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct"],["Ollama","https://ollama.com/library/deepseek-coder-v2"]]
+  },
+  {
+    name: "DeepSeek-Coder-V2-Instruct", family: "DeepSeek",
+    paramsB: 236, activeB: 21, type: "MoE",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (~130 GB)", formats: "GGUF · AWQ · FP8",
+    ramGB: 192, ramLabel: "192 GB+", date: "Jun 2024", dateSort: 202406,
+    license: "DeepSeek License", open: true, pick: false,
+    bestFor: "High-end open coder rivaling closed models on code & math.",
+    links: [["HF","https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Instruct"]]
+  },
+  {
+    name: "DeepSeek-V3", family: "DeepSeek",
+    paramsB: 671, activeB: 37, type: "MoE",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (dynamic ~210 GB)", formats: "GGUF · FP8",
+    ramGB: 512, ramLabel: "512 GB+ / cluster", date: "Dec 2024", dateSort: 202412,
+    license: "DeepSeek License", open: true, pick: false,
+    bestFor: "Frontier general + coding generalist — broad reasoning, big agentic tasks.",
+    links: [["HF","https://huggingface.co/deepseek-ai/DeepSeek-V3"]]
+  },
+  {
+    name: "Devstral Small 2 (24B · 2512)", family: "Mistral",
+    paramsB: 24, activeB: null, type: "Dense",
+    contextK: 256, contextLabel: "256K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 24, ramLabel: "24 GB", date: "Dec 2025", dateSort: 202512,
+    license: "Apache 2.0", open: true, pick: true,
+    bestFor: "Latest local SWE agent — built for tool-driven coding, long context, single-GPU.",
+    links: [["HF","https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512"],["Ollama","https://ollama.com/library/devstral-small-2"]]
+  },
+  {
+    name: "Devstral Small 1.1 (24B)", family: "Mistral",
+    paramsB: 24, activeB: null, type: "Dense",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 24, ramLabel: "24 GB", date: "Jul 2025", dateSort: 202507,
+    license: "Apache 2.0", open: true, pick: false,
+    bestFor: "Proven open SWE-agent model — strong SWE-bench, runs on one 24 GB card / Mac.",
+    links: [["HF","https://huggingface.co/mistralai/Devstral-Small-2507"],["Ollama","https://ollama.com/library/devstral"]]
+  },
+  {
+    name: "Codestral 22B (v0.1)", family: "Mistral",
+    paramsB: 22, activeB: null, type: "Dense",
+    contextK: 32, contextLabel: "32K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 16, ramLabel: "16 GB", date: "May 2024", dateSort: 202405,
+    license: "Mistral MNPL (non-prod)", open: false, pick: false,
+    bestFor: "Code completion & FIM across 80+ languages — light, mature tooling.",
+    links: [["HF","https://huggingface.co/mistralai/Codestral-22B-v0.1"],["Ollama","https://ollama.com/library/codestral"]]
+  },
+  {
+    name: "gpt-oss-20b", family: "OpenAI",
+    paramsB: 20.9, activeB: 3.6, type: "MoE",
+    contextK: 128, contextLabel: "128K",
+    quant: "MXFP4 (native 4-bit)", formats: "GGUF · MLX · MXFP4",
+    ramGB: 16, ramLabel: "16 GB", date: "Aug 2025", dateSort: 202508,
+    license: "Apache 2.0", open: true, pick: true,
+    bestFor: "Reasoning + coding on a single 16 GB machine — adjustable reasoning effort.",
+    links: [["HF","https://huggingface.co/openai/gpt-oss-20b"],["Ollama","https://ollama.com/library/gpt-oss"]]
+  },
+  {
+    name: "gpt-oss-120b", family: "OpenAI",
+    paramsB: 116.8, activeB: 5.1, type: "MoE",
+    contextK: 128, contextLabel: "128K",
+    quant: "MXFP4 (native 4-bit)", formats: "GGUF · MLX · MXFP4",
+    ramGB: 64, ramLabel: "64 GB (or 1× 80 GB GPU)", date: "Aug 2025", dateSort: 202508,
+    license: "Apache 2.0", open: true, pick: true,
+    bestFor: "Near-frontier reasoning/coding that fits one big GPU or a 64 GB Mac.",
+    links: [["HF","https://huggingface.co/openai/gpt-oss-120b"],["Ollama","https://ollama.com/library/gpt-oss"]]
+  },
+  {
+    name: "GLM-4.6", family: "Z.ai (GLM)",
+    paramsB: 355, activeB: 32, type: "MoE",
+    contextK: 200, contextLabel: "200K",
+    quant: "4-bit (dynamic ~135 GB)", formats: "GGUF · MLX · FP8",
+    ramGB: 256, ramLabel: "256 GB+ (dynamic ~192 GB)", date: "Sep 2025", dateSort: 202509,
+    license: "MIT", open: true, pick: true,
+    bestFor: "Agentic coding heavyweight — Claude-competitive SWE-bench, big context.",
+    links: [["HF","https://huggingface.co/zai-org/GLM-4.6"]]
+  },
+  {
+    name: "Kimi K2-Instruct", family: "Moonshot",
+    paramsB: 1000, activeB: 32, type: "MoE",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (dynamic ~250 GB)", formats: "GGUF · FP8 · INT4",
+    ramGB: 512, ramLabel: "Cluster (dynamic ~250 GB)", date: "Jul 2025", dateSort: 202507,
+    license: "Modified MIT", open: true, pick: false,
+    bestFor: "Trillion-param open agentic model — top-tier tool use and long agentic runs.",
+    links: [["HF","https://huggingface.co/moonshotai/Kimi-K2-Instruct"]]
+  },
+  {
+    name: "Llama-3.3-70B-Instruct", family: "Meta",
+    paramsB: 70, activeB: null, type: "Dense",
+    contextK: 128, contextLabel: "128K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 48, ramLabel: "48 GB (64 GB comfy)", date: "Dec 2024", dateSort: 202412,
+    license: "Llama 3.3 Community", open: false, pick: false,
+    bestFor: "Strong general + coding generalist — solid when you want one model for everything.",
+    links: [["HF","https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct"],["Ollama","https://ollama.com/library/llama3.3"]]
+  },
+  {
+    name: "Phi-4 (14B)", family: "Microsoft",
+    paramsB: 14, activeB: null, type: "Dense",
+    contextK: 16, contextLabel: "16K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX · AWQ",
+    ramGB: 16, ramLabel: "16 GB", date: "Dec 2024", dateSort: 202412,
+    license: "MIT", open: true, pick: false,
+    bestFor: "Reasoning-heavy coding on a small footprint — punches above 14B on logic.",
+    links: [["HF","https://huggingface.co/microsoft/phi-4"],["Ollama","https://ollama.com/library/phi4"]]
+  },
+  {
+    name: "StarCoder2-15B", family: "BigCode",
+    paramsB: 15, activeB: null, type: "Dense",
+    contextK: 16, contextLabel: "16K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · AWQ · GPTQ",
+    ramGB: 16, ramLabel: "16 GB", date: "Feb 2024", dateSort: 202402,
+    license: "BigCode OpenRAIL-M", open: true, pick: false,
+    bestFor: "Code completion / FIM across 600+ languages — permissive, well-studied.",
+    links: [["HF","https://huggingface.co/bigcode/starcoder2-15b"],["Ollama","https://ollama.com/library/starcoder2"]]
+  },
+  {
+    name: "CodeGemma-7B", family: "Google",
+    paramsB: 7, activeB: null, type: "Dense",
+    contextK: 8, contextLabel: "8K",
+    quant: "4-bit (Q4_K_M)", formats: "GGUF · MLX",
+    ramGB: 8, ramLabel: "8 GB", date: "Apr 2024", dateSort: 202404,
+    license: "Gemma Terms", open: false, pick: false,
+    bestFor: "Lightweight completion + FIM for editor inline use on minimal hardware.",
+    links: [["HF","https://huggingface.co/google/codegemma-7b-it"],["Ollama","https://ollama.com/library/codegemma"]]
+  }
+];
+
+/* ── rendering ──────────────────────────────────────────────────────────── */
+const $ = s => document.querySelector(s);
+const rowsEl = $("#rows"), emptyEl = $("#empty");
+const state = { q: "", tiers: new Set(), pick: false, open: false, fams: new Set(), sort: "pick", dir: 1 };
+
+function tierOf(g){ return g <= 16 ? "laptop" : g <= 64 ? "workstation" : "server"; }
+function tierLabel(t){ return t === "laptop" ? "Laptop" : t === "workstation" ? "Workstation" : "Server"; }
+
+function buildFamFilters(){
+  const fams = [...new Set(MODELS.map(m => m.family))].sort();
+  const box = $("#famFilters");
+  fams.forEach(f => {
+    const c = document.createElement("span");
+    c.className = "chip"; c.textContent = f; c.dataset.fam = f;
+    c.onclick = () => { state.fams.has(f) ? state.fams.delete(f) : state.fams.add(f); c.classList.toggle("active"); render(); };
+    box.appendChild(c);
+  });
+}
+
+function buildStats(){
+  const fams = new Set(MODELS.map(m => m.family)).size;
+  const laptop = MODELS.filter(m => tierOf(m.ramGB) === "laptop").length;
+  const minRam = Math.min(...MODELS.map(m => m.ramGB));
+  const stats = [
+    ["#"+MODELS.length, "Models"],
+    [fams, "Families"],
+    [laptop, "Run on ≤16 GB"],
+    [minRam + " GB", "Smallest footprint"]
+  ];
+  $("#stats").innerHTML = stats.map(([n,l]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+}
+
+function passes(m){
+  if (state.tiers.size && !state.tiers.has(tierOf(m.ramGB))) return false;
+  if (state.pick && !m.pick) return false;
+  if (state.open && !m.open) return false;
+  if (state.fams.size && !state.fams.has(m.family)) return false;
+  if (state.q){
+    const hay = (m.name + " " + m.family + " " + m.bestFor + " " + m.type + " " + m.paramsB + "b").toLowerCase();
+    if (!hay.includes(state.q.toLowerCase())) return false;
+  }
+  return true;
+}
+
+function sortModels(list){
+  const key = state.sort;
+  if (key === "pick"){
+    return list.sort((a,b) => (b.pick - a.pick) || (b.dateSort - a.dateSort) || (a.ramGB - b.ramGB));
+  }
+  let k = key, dir = 1;
+  if (key.endsWith("desc")){ k = key.replace("desc",""); dir = -1; }
+  if (key === "ramGB" || key === "paramsB") dir = 1;            // ascending
+  if (key === "dateSort" || key === "contextK") dir = -1;       // newest / largest first
+  if (key === "name") return list.sort((a,b) => a.name.localeCompare(b.name));
+  return list.sort((a,b) => (a[k] - b[k]) * dir);
+}
+
+function render(){
+  let list = MODELS.filter(passes);
+  list = sortModels(list);
+  if (!list.length){ rowsEl.innerHTML = ""; emptyEl.style.display = "block"; return; }
+  emptyEl.style.display = "none";
+
+  rowsEl.innerHTML = list.map(m => {
+    const t = tierOf(m.ramGB);
+    const params = m.activeB
+      ? `<span class="big">${m.paramsB}B</span> <span class="small">total</span><br><span class="small">${m.activeB}B active</span> <span class="moe">MoE</span>`
+      : `<span class="big">${m.paramsB}B</span> <span class="small">${m.type}</span>`;
+    const links = m.links.map(([l,u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join("");
+    return `<tr>
+      <td>
+        <div class="mname">${m.pick ? '<span class="star">⭐</span>' : ''}${m.name}<span class="fam">${m.family}</span></div>
+        <div class="bestfor">${m.bestFor}</div>
+      </td>
+      <td class="params">${params}</td>
+      <td class="ctx">${m.contextLabel.split("·")[0]}${m.contextLabel.includes("·") ? `<br><span class="ext">${m.contextLabel.split("·").slice(1).join("·").trim()}</span>` : ""}</td>
+      <td class="quant">${m.quant}<br><span class="fmt">${m.formats}</span></td>
+      <td><div class="ram">${m.ramLabel}</div><span class="tier-tag ${t}">${tierLabel(t)}</span></td>
+      <td class="date">${m.date}</td>
+      <td><span class="lic ${m.open ? 'open':''}">${m.license}</span></td>
+      <td class="links">${links}</td>
+    </tr>`;
+  }).join("");
+}
+
+/* ── events ─────────────────────────────────────────────────────────────── */
+$("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
+$("#sortSel").addEventListener("change", e => { state.sort = e.target.value; render(); });
+
+document.querySelectorAll(".chip[data-tier]").forEach(c => c.onclick = () => {
+  const t = c.dataset.tier;
+  state.tiers.has(t) ? state.tiers.delete(t) : state.tiers.add(t);
+  c.classList.toggle("active"); render();
+});
+$('.chip[data-pick]').onclick = function(){ state.pick = !state.pick; this.classList.toggle("active"); render(); };
+$('.chip[data-open]').onclick = function(){ state.open = !state.open; this.classList.toggle("active"); render(); };
+
+document.querySelectorAll("thead th[data-sort]").forEach(th => th.onclick = () => {
+  const key = th.dataset.sort;
+  $("#sortSel").value = (key === "ramGB" || key === "paramsB") ? key : key;
+  state.sort = key;
+  document.querySelectorAll("thead th").forEach(x => x.classList.remove("sorted"));
+  th.classList.add("sorted");
+  render();
+});
+
+buildStats();
+buildFamFilters();
+render();
+</script>
+</body>
+</html>

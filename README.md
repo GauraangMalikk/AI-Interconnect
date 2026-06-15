@@ -149,5 +149,6 @@ With `allow_control` off (the example default) every action returns `dry_run: tr
 
 ## Reference docs
 
+- **[model-library/](model-library/README.md)** — a browsable catalog of open-weight coding models you can self-host, with a plain-text "which model for my hardware / my work" guide. Pick what runs **privately, at home scale** (laptop ≤16 GB → workstation 24–64 GB), with frontier server-class models flagged as out of home reach. Interactive table in [`model-library/index.html`](model-library/index.html).
 - **[AIOS_INTEGRATION.md](AIOS_INTEGRATION.md)** — the full hub contract distilled from the AIOS repo: API endpoints, the security rules the client must honor, the device/capability + brightness model, the audit format, and the bigger privacy-zone / routing model (point the Xcode assistant here for any hub-facing work).
 - **[NEXT_STEPS.md](NEXT_STEPS.md)** — prioritized follow-ups and tips for continuing in Xcode's built-in coding assistant.
