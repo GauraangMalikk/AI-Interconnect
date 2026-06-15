@@ -1,0 +1,12 @@
+.DS_Store
+.claude/
+
+# Xcode user-local state. Shared schemes and Package.resolved stay tracked.
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Local build products.
+DerivedData/
+build/
+.build/

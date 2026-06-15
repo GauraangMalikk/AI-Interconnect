@@ -2,31 +2,24 @@
 //  AI_InterconnectApp.swift
 //  AI Interconnect
 //
-//  Created by Gauraang Malik on 6/14/26.
+//  The Apple-side node of AIOS: local on-device inference (MLX / Apple Intelligence /
+//  Core ML) plus a client for the AIOS hub.
 //
 
 import SwiftUI
-import SwiftData
 
 @main
 struct AI_InterconnectApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    @State private var appState = AppState()
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootTabView()
+                .environment(appState)
+                .task { await appState.bootstrap() }
         }
-        .modelContainer(sharedModelContainer)
+        #if os(macOS)
+        .defaultSize(width: 1040, height: 720)
+        #endif
     }
 }
