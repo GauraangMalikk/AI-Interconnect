@@ -5,6 +5,8 @@
 1. **Local on-device AI** — chat that runs entirely on-device through three pluggable backends behind one protocol: **MLX** (downloaded 4-bit model on the Apple-silicon GPU), **Apple Intelligence** (Foundation Models), and **Core ML**.
 2. **AIOS hub client** — connects to your local AIOS Python hub to list devices/scenes/screens/harnesses/topology and run scenes, device actions, and natural-language commands.
 
+It also carries a third thing it didn't have to: a **Lineage** library — a browsable credit trail from each AI capability in the app back to the people whose work made it possible. AI is the largest collaboration in human history; this keeps that collaboration legible. See **[LINEAGE.md](LINEAGE.md)**.
+
 It is the concrete realization of the AIOS architecture's "Apple Silicon / MLX machine for local inference" node and the "phone as interface surface" role. Each local backend reports an AIOS backend-compatibility label (`mlx` / `cpu`) so the node's contribution is legible inside the wider `mlx` / `cuda` / `cpu` / `cloud_optional` routing model.
 
 ---
@@ -13,7 +15,8 @@ It is the concrete realization of the AIOS architecture's "Apple Silicon / MLX m
 
 | Area | State |
 | --- | --- |
-| App shell, four tabs (Chat / Hub / Topology / Settings) | ✅ Working |
+| App shell, five tabs (Chat / Hub / Topology / Lineage / Settings) | ✅ Working |
+| Lineage — credit trail (people → works → features) with integrity tests | ✅ Working ([LINEAGE.md](LINEAGE.md)) |
 | AIOS hub client (all GET + POST endpoints, Keychain token, 401/403/405/429 handling) | ✅ Working, verified live against the Python hub |
 | Apple Intelligence backend (Foundation Models) | ✅ Working (availability-gated). Uses `streamResponse(to:)` and diffs cumulative snapshots into deltas |
 | MLX backend (download + run a 4-bit model) | ✅ Wired & compiles; runs on **Apple-silicon Mac / physical iPhone**. Gated off the iOS Simulator and Intel |

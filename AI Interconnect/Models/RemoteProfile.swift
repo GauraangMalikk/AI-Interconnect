@@ -37,6 +37,7 @@ struct RemoteProfile: Identifiable, Codable, Sendable, Equatable, Hashable {
     }
 
     /// Pre-built profiles. `macIP` is the LAN address of the Mac running local servers.
+    /// Do NOT hardcode a real address here — enter your Mac's IP in the app's Remote profile UI.
     static func defaultProfiles(macIP: String = "127.0.0.1") -> [RemoteProfile] {
         [
             RemoteProfile(

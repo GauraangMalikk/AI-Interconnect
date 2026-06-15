@@ -19,6 +19,7 @@ final class AppState {
     let client: AIOSClient
     let chat: ChatStore
     let hub: HubStore
+    let lineage: LineageStore
 
     private var appliedMLXModelID: String
 
@@ -38,6 +39,7 @@ final class AppState {
         self.client = client
         self.chat = ChatStore(coordinator: coordinator, systemPrompt: settings.systemPrompt)
         self.hub = HubStore(client: client)
+        self.lineage = LineageStore()
         self.appliedMLXModelID = settings.mlxModelID
 
         coordinator.onSelectionChange = { [weak settings] backend in
